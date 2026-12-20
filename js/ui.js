@@ -88,13 +88,15 @@ function detailHTML(id,slug){
 
 /* 正多角形のレーダーチャート。labels と values(0-100)は同じ長さ。split=最初のN軸と残りで文字色を変える */
 function radarHTML(labels,vals,o={}){
-  const n=labels.length,W=n<=4?460:420,H=340,cx=W/2,cy=H/2+4,R=122;
+  const n=labels.length,W=n<=4?460:420,H=340,cx=W/2,cy=H/2+4,R=128;
   const ang=i=>-Math.PI/2+i*2*Math.PI/n;
   const pt=(i,r)=>[cx+Math.cos(ang(i))*r,cy+Math.sin(ang(i))*r];
   const poly=r=>labels.map((_,i)=>pt(i,r).map(v=>v.toFixed(1)).join(',')).join(' ');
   const rings=[.25,.5,.75,1].map(k=>`<polygon points="${poly(R*k)}" class="rg${k===1?' out':''}"/>`).join('');
   const spokes=labels.map((_,i)=>{const[x,y]=pt(i,R);return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="sp"/>`}).join('');
-  const dp=vals.map((v,i)=>pt(i,R*Math.max(v,6)/100));
+  /* 一番強い軸が外側の輪に近づくよう、目盛りをデータに合わせて広げる(最小40%・最大100%) */
+  const full=Math.min(100,Math.max(40,Math.ceil(Math.max(...vals)*1.12/5)*5));
+  const dp=vals.map((v,i)=>pt(i,R*Math.min(1,Math.max(v,full*.07)/full)));
   const area=`<polygon points="${dp.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" class="ar"/>`;
   const dots=dp.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" class="dt"/>`).join('');
   const lb=labels.map((t,i)=>{

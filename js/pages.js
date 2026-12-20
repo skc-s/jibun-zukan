@@ -185,9 +185,10 @@ function mePage(){
     <div class="mysheet rise">
       <div class="ms-head"><div class="avatar sm" aria-hidden="true">${esc([...nm][0])}</div>
         <div><small>性格診断のマイカード</small><h1>${esc(nm)}</h1><p class="lvline"><b>${lvText(collected())}</b><span>図鑑 ${collected()} / ${TOTAL}</span></p></div><span class="ms-count">${sh.length}枚</span></div>
-      <div class="cards ms-cards">${sh.length?sh.map(k=>`<div>${tcardHTML(k,s.res[k])}</div>`).join(''):`<div>${tcardHTML(ORDER[0],null)}</div>`}</div>
+      <div class="cards ms-cards">${sh.length?sh.map(k=>`<div><a class="ms-link" href="#/r/${k}" aria-label="${DIAGS[k].title}の詳しい結果を見る">${tcardHTML(k,s.res[k])}</a></div>`).join(''):`<div>${tcardHTML(ORDER[0],null)}</div>`}</div>
       <p class="ms-foot"><b>性格診断 じぶん図鑑</b>あなたも診断してみよう</p>
     </div>
+    ${sh.length?'<p class="ms-hint">👆 カードをタップすると、くわしい結果とレーダーチャートが見られます</p>':''}
     <div class="picker"><h2>マイカードに載せる診断</h2>
       <p>診断ずみのなかから、${MAX_SHOW}つまで自由に選べます(いま ${sh.length} / ${MAX_SHOW})。並び順はサイトで統一されています。</p>
       ${(()=>{const did=ORDER.filter(k=>s.res[k]),todo=ORDER.filter(k=>!s.res[k]);
@@ -282,6 +283,26 @@ function openEntry(id,slug){
 }
 
 /* ---------- 友達のカード ---------- */
+function friendCard(name,codes,cnt,id){
+  const f=parseShare(name,codes,cnt),d=DIAGS[id],slug=f.res[id];
+  if(!d||!slug||!d.types[slug])return home();
+  nav('friends');
+  const t=d.types[slug],back=`#/p/${name}/${codes}/${cnt||''}`,fn=esc(san(f.name));
+  view(`<section class="res" style="${sty(d)}"><div class="sheet">
+    <div class="res-cardcol rise">${tcardHTML(id,slug)}</div>
+    <div class="res-info rise" style="animation-delay:.08s">
+      <span class="eyebrow">${fn}の ${d.title}</span>
+      <h1>${fn}は<br><em>${esc(t.name)}</em></h1>
+      <p class="rtag">${t.tag}</p>
+      <p class="desc">${t.desc}</p>
+      ${detailHTML(id,slug)}
+      <ul class="tags">${t.traits.map(x=>`<li>#${x}</li>`).join('')}</ul>
+      <p class="sheet-foot"><b>性格診断 じぶん図鑑</b>あなたも診断してみよう</p>
+    </div></div>
+    <div class="res-after rise" style="animation-delay:.14s"><div class="res-actions">
+      <div class="row"><a class="btn primary" href="#/q/${id}">${me().res[id]?'もう一度やってみる':'自分もやってみる'}</a><a class="btn" href="${back}">${fn}のカードにもどる</a></div>
+    </div></div></section>`);
+}
 function friend(name,codes,cnt){
   const f=parseShare(name,codes,cnt),mine=Object.keys(me().res).length>0;
   const mineShown=shownIds(),isSelf=f.name===me().name&&ORDER.every(k=>(f.res[k]||'')===(mineShown.includes(k)?me().res[k]:''));
@@ -303,7 +324,7 @@ function friend(name,codes,cnt){
         <h1>${esc(f.name)}</h1>${f.c?`<p class="lvline"><b>${lvText(f.c)}</b><span>図鑑 ${f.c} / ${TOTAL}</span></p>`:''}<p class="sum">${summary(f.res)}</p></div></div>
     ${reg||(isSelf?'<p class="meetnote">これはあなた自身のリンクです。</p>':'')}
     ${mine&&both?`<div class="cmp">あなたと${esc(san(f.name))}、${both}つ中${same}つが同じタイプ<small>各カードの「同じ!」「ちがう」は、あなたの結果との比較です。</small></div>`:''}
-    <div class="cards">${ORDER.filter(k=>f.res[k]).map((k,i)=>`<div class="fcell rise" style="animation-delay:${.05*i+.1}s">${tcardHTML(k,f.res[k],{cmp:1,match:mt(k)})}${f.res[k]?`<a class="btn small ${me().res[k]?'':'lime'}" href="#/q/${k}">${me().res[k]?'もう一度やってみる':'自分もやってみる'}</a>`:''}</div>`).join('')}</div>
+    <div class="cards">${ORDER.filter(k=>f.res[k]).map((k,i)=>`<div class="fcell rise" style="animation-delay:${.05*i+.1}s"><a class="ms-link" href="#/pc/${name}/${codes}/${cnt||''}/${k}" aria-label="${DIAGS[k].title}の詳しい説明を見る">${tcardHTML(k,f.res[k],{cmp:1,match:mt(k)})}</a>${f.res[k]?`<a class="btn small ${me().res[k]?'':'lime'}" href="#/q/${k}">${me().res[k]?'もう一度やってみる':'自分もやってみる'}</a>`:''}</div>`).join('')}</div>
     <div class="share"><h2>${mine?'自分のカードも送り返そう':'あなたはどのいきもの?'}</h2>
       <p>${mine?'マイカードを送ると、友達もあなたのカードを見られます。':'診断をすると、あなた自身のマイカードができます。登録は要りません。'}</p>
       <div class="row"><a class="btn small lime" href="${mine?'#/me':'#/'}">${mine?'マイカードを開く':'診断サイトを見る'}</a><a class="btn small" href="#/">診断をえらぶ</a></div></div>

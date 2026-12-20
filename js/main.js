@@ -23,6 +23,7 @@ function route(){
     case 'book':bookPage();break;
     case 'about':aboutPage();break;
     case 'p':friend(h[1],h[2],h[3]);break;
+    case 'pc':friendCard(h[1],h[2],h[3],h[4]);break;
     case 's':importPage(h.slice(1).join('/'));break;
     default:home();
   }
