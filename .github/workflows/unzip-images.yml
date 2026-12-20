@@ -1,0 +1,49 @@
+name: Unzip jibun images
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract and commit images
+        run: |
+          set -eux
+          unzip -l jibun-images.zip
+          rm -rf /tmp/jibun-extract
+          mkdir -p /tmp/jibun-extract
+          unzip -o jibun-images.zip -d /tmp/jibun-extract -x '__MACOSX/*' '*/.DS_Store' '.DS_Store'
+          SRC=/tmp/jibun-extract
+          if [ ! -d "$SRC/assets" ]; then
+            FOUND=$(find /tmp/jibun-extract -maxdepth 3 -type d -name assets | head -n 1)
+            if [ -n "$FOUND" ]; then
+              SRC=$(dirname "$FOUND")
+            fi
+          fi
+          echo "SRC=$SRC"
+          ls -la "$SRC"
+          test -d "$SRC/assets"
+          test -d "$SRC/icons"
+          test -f "$SRC/og.png"
+          cp -a "$SRC/assets" .
+          cp -a "$SRC/icons" .
+          cp -a "$SRC/og.png" .
+          find assets icons -name '.DS_Store' -delete
+          echo "assets files: $(find assets -type f | wc -l)"
+          echo "icons files: $(find icons -type f | wc -l)"
+          ls -l og.png
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets
+          git commit -m "assetsフォルダの画像を追加" || echo "assets: no changes"
+          git add icons
+          git commit -m "iconsフォルダの画像を追加" || echo "icons: no changes"
+          git add og.png
+          git rm jibun-images.zip
+          git commit -m "og.pngを追加し画像zipを削除"
+          git push
